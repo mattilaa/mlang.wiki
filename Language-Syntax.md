@@ -42,11 +42,15 @@ Namespace aliases shorten long qualified paths:
 
 ```rust
 namespace gu = geometry::units;
+alias ga = geometry::units;
 
 fn main() -> i32 {
     let d: gu::Distance = 10.0f;
     let r: gu::Reading = gu::Reading {
         value: gu::average(d, 14.0f)
+    };
+    let s: ga::Reading = ga::Reading {
+        value: ga::average(2.0f, 4.0f)
     };
 
     {
@@ -60,9 +64,11 @@ fn main() -> i32 {
 }
 ```
 
-`namespace alias = some::qualified::path;` can be declared at top level or
-inside a block/function. Aliases affect qualified names parsed after the
-declaration, so `gu::Reading` resolves as `geometry::units::Reading`.
+`alias alias_name = some::qualified::path;` is the preferred short spelling for
+namespace aliases. The explicit `namespace alias_name = some::qualified::path;`
+form is also accepted. Namespace aliases can be declared at top level or inside
+a block/function. They affect qualified names parsed after the declaration, so
+`ga::Reading` resolves as `geometry::units::Reading`.
 
 ## Trait Objects (`dyn Trait`) {#trait_objects_dyn}
 
@@ -168,6 +174,20 @@ Notes:
 Available primitive floating-point types:
 - [`f32`](Quick-Guide#types)
 - [`f64`](Quick-Guide#types)
+
+String type spellings:
+- [`str8`](Quick-Guide#types) and `utf8` are UTF-8 string types.
+- [`str16`](Quick-Guide#types) and `utf16` are UTF-16 string types.
+- [`string`](Quick-Guide#types) remains accepted as a UTF-8 spelling.
+
+String literals support common escapes plus byte-valued hexadecimal escapes:
+
+```rust
+let plain: utf8 = "hello\n";
+let colored: utf8 = "\x1b[38;2;164;255;82mhello\x1b[0m";
+```
+
+Use `\xNN` for terminal escape bytes such as `\x1b` (`ESC`).
 
 ## Platform Macros
 
