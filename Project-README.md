@@ -47,27 +47,36 @@ MLang supports explicit compile-time evaluation with `cexpr(expr)` and
 `cexpr fn`.
 
 ```rust
-cexpr fn square(x: i64) -> i64 {
-    return x * x;
+cexpr fn twice(x: i32) -> i32 {
+    return x * 2;
 }
 
 fn main() -> i32 {
-    static_assert!(square(8) == 64);
-    let mask: i64 = cexpr(square(3) + 1);
-    return mask == 10 ? 0 : 1;
+    static_assert!(twice(21) == 42);
+    let value: i32 = cexpr(twice(21));
+    return value == 42 ? 0 : 1;
 }
 ```
 
 The equivalent postfix declaration form is also accepted:
 
 ```rust
-fn square(x: i64) cexpr -> i64 {
-    return x * x;
+fn twice(x: i32) cexpr -> i32 {
+    return x * 2;
+}
+```
+
+Floating-point compile-time functions are supported in the same first-version
+subset:
+
+```rust
+cexpr fn midpoint(a: f32, b: f32) -> f32 {
+    return (a + b) / 2.0f;
 }
 ```
 
 Current first-version scope:
-- `cexpr(...)` folds integer and [`bool`](Quick-Guide#types) expressions during compilation.
+- `cexpr(...)` folds integer, floating-point, and [`bool`](Quick-Guide#types) expressions during compilation.
 - `cexpr fn` marks functions that may be called from compile-time contexts.
 - Calling a normal runtime [`fn`](Language-Syntax) from `cexpr(...)` is rejected.
 
@@ -1245,6 +1254,10 @@ robot --test "MLang Frontend CompileOnly TestsFlag *" tests/robot/examples.robot
   `examples/std_term_demo.mla`
 - Type aliases (`alias Distance = f32;` and equivalent `use type Distance = f32;`, generic aliases):
   `examples/type_alias_demo.mla`
+- Compile-time `cexpr fn` evaluation:
+  `examples/cexpr_twice_demo.mla`
+- Floating-point `cexpr fn` evaluation:
+  `examples/cexpr_float_demo.mla`
 - Namespace blocks and aliases (`namespace geometry::units { ... }`, `alias gu = geometry::units;`) with qualified names:
   `examples/namespace_demo.mla`
 - Lambda + fold expressions (`|x: T| { ... }`, `(... + xs)`, `(xs * ...)`):

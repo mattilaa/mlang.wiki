@@ -352,27 +352,41 @@ fn main() -> i32 {
 Functions can opt in to compile-time calls with `cexpr fn`:
 
 ```rust
-cexpr fn square(x: i64) -> i64 {
-    return x * x;
+cexpr fn twice(x: i32) -> i32 {
+    return x * 2;
 }
 
 fn main() -> i32 {
-    static_assert!(square(6) == 36);
-    let value: i64 = cexpr(square(7));
-    return value == 49 ? 0 : 1;
+    static_assert!(twice(21) == 42);
+    let value: i32 = cexpr(twice(21));
+    return value == 42 ? 0 : 1;
 }
 ```
 
 The same function may also be written with a postfix specifier:
 
 ```rust
-fn square(x: i64) cexpr -> i64 {
-    return x * x;
+fn twice(x: i32) cexpr -> i32 {
+    return x * 2;
+}
+```
+
+`cexpr fn` also supports first-version floating-point arithmetic:
+
+```rust
+cexpr fn midpoint(a: f32, b: f32) -> f32 {
+    return (a + b) / 2.0f;
+}
+
+fn main() -> i32 {
+    static_assert!(midpoint(2.0f, 4.0f) == 3.0f);
+    let value: f32 = cexpr(midpoint(8.0f, 10.0f));
+    return value > 8.9f && value < 9.1f ? 0 : 1;
 }
 ```
 
 Current first-version constraints:
-- [`cexpr`](Language-Syntax) currently supports integer and [`bool`](Quick-Guide#types) values.
+- [`cexpr`](Language-Syntax) currently supports integer, floating-point, and [`bool`](Quick-Guide#types) values.
 - `cexpr fn` bodies support compile-time-evaluable expressions, local
   [`let`](Language-Syntax)/[`var`](Language-Syntax) declarations, assignment, [`if`](Language-Syntax)/[`else`](Language-Syntax), nested blocks, and
   [`return`](Language-Syntax).
