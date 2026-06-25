@@ -385,11 +385,46 @@ fn main() -> i32 {
 }
 ```
 
+Compile-time values can be declared with `cexpr name: Type = expr;`. The
+initializer must be compile-time evaluable:
+
+```rust
+cexpr Steps: i32 = 21;
+cexpr Gain: f32 = 1.5f;
+
+fn main() -> i32 {
+    static_assert!(Steps * 2 == 42);
+
+    cexpr Local: i32 = Steps * 2;
+    let value: i32 = cexpr(Local);
+    return value == 42 ? 0 : 1;
+}
+```
+
+`cexpr if` selects a branch during compilation. The condition must be
+compile-time evaluable, and only the selected branch is lowered:
+
+```rust
+cexpr UseFastPath: bool = true;
+
+fn main() -> i32 {
+    cexpr if UseFastPath {
+        return 0;
+    } else if false {
+        return missing_other_symbol();
+    } else {
+        return missing_runtime_symbol();
+    }
+}
+```
+
 Current first-version constraints:
 - [`cexpr`](Language-Syntax) currently supports integer, floating-point, and [`bool`](Quick-Guide#types) values.
 - `cexpr fn` bodies support compile-time-evaluable expressions, local
   [`let`](Language-Syntax)/[`var`](Language-Syntax) declarations, assignment, [`if`](Language-Syntax)/[`else`](Language-Syntax), nested blocks, and
   [`return`](Language-Syntax).
+- `cexpr if` currently supports block bodies, `else if` chains, and an
+  optional [`else`](Language-Syntax) block.
 - Calling a non-`cexpr fn` from `cexpr(...)` is rejected.
 
 ## [`if`](Language-Syntax) / `else if` Syntax
