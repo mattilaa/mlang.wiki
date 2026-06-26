@@ -305,6 +305,10 @@ var next: ptr<i32>;      // null
 var next2: ptr<i32> {};  // null
 ```
 
+Dereferencing a raw pointer requires `unsafe`, but `unsafe` does not disable
+null checks. A pointer known to be null is rejected at compile time; unknown raw
+pointers are checked at runtime before load or store.
+
 Struct values follow the same rule: every field starts at its zero value.
 The explicit `{}` form requests zero-initialized storage in the same style as
 C++ value-initialization.
@@ -907,10 +911,21 @@ let fixed: array<int, 6> = {1, 3, 4, 5, 6, 7};
 var scratch: array<int, 6> = {};
 scratch.push(10);
 scratch.push(20);
+scratch.extend(vec![30, 40]);
+scratch.fill(1);
 
 // Compile-time error: initializer has 4 elements but capacity is 3.
 let too_many: array<int, 3> = {1, 2, 3, 4};
 ```
+
+Array growth is checked before writing. When the compiler can prove the current
+length and source length, `push` and `extend` overflow is a compile-time error.
+Unknown runtime-sized sources keep the runtime capacity guard. `fill(value)`
+sets the array length to exactly `N`.
+
+Indexing is checked too. Constant indexes that are known to be out of bounds are
+compile-time errors, while dynamic indexes keep a runtime bounds guard before
+loading.
 
 Supported fold operators:
 - `+`

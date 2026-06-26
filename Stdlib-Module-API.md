@@ -741,7 +741,13 @@ Module file: `stdlib/std/array.mla`
 Documentation/navigation module for the compiler-provided `array<T, N>` type.
 
 - `array<T, N>` is a fixed-capacity, list-compatible sequence.
-- Literal and fill initializers are checked at compile time.
+- Literal and fill initializers are checked at compile time where known.
+- `push(value)` and `extend(values)` are rejected at compile time when the
+  compiler can prove the resulting length would exceed `N`; unknown-sized
+  sources keep a runtime capacity guard.
+- `fill(value)` fills all `N` slots and sets `len()` to `N`.
+- Constant out-of-bounds indexes are compile-time errors; dynamic indexes are
+  runtime guarded before loading.
 - `size_of(array<T, N>)` returns `N * size_of(T)`.
 
 ### [`list<bool>`](Quick-Guide#types) vs [`std::bitset::BitSet`](Stdlib-Module-API#stdbitset)
@@ -1558,8 +1564,10 @@ above.
 
 ### Access
 
-- `v.first() -> T` — return the first element; panics if empty
-- `v.last() -> T` — return the last element; panics if empty
+- `v.first() -> T` — return the first element; known-empty arrays are rejected
+  at compile time, otherwise emptiness is checked before loading
+- `v.last() -> T` — return the last element; known-empty arrays are rejected at
+  compile time, otherwise emptiness is checked before loading
 
 ### Iteration
 
