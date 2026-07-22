@@ -2,88 +2,88 @@
 # MLang Wiki
 
 ## Start Here
-- [MLang Documentation](Home)
-- [New Features Guide](New-Features)
-- [Project README](Project-README)
+- [[MLang Documentation|Home]]
+- [[New Features Guide|New-Features]]
+- [[Project README|Project-README]]
 
 ## Language
-- [Compiler Diagnostics](Compiler-Diagnostics)
-- [Language Attributes](Language-Attributes)
-- [Language Built-ins](Language-Built-ins)
-- [Language Syntax](Language-Syntax)
-- [Quick Guide](Quick-Guide)
+- [[Compiler Diagnostics|Compiler-Diagnostics]]
+- [[Language Attributes|Language-Attributes]]
+- [[Language Built-ins|Language-Built-ins]]
+- [[Language Syntax|Language-Syntax]]
+- [[Quick Guide|Quick-Guide]]
 
 ## Standard Library
-- [Stdlib Changes 2026-03-13](Stdlib-Changes-2026-03-13)
-- [Stdlib Misc Modules](Stdlib-Misc-Modules)
-- [Stdlib Module API](Stdlib-Module-API)
-- [Stdlib README](Stdlib-README)
+- [[Stdlib Changes 2026-03-13|Stdlib-Changes-2026-03-13]]
+- [[Stdlib Misc Modules|Stdlib-Misc-Modules]]
+- [[Stdlib Module API|Stdlib-Module-API]]
+- [[Stdlib README|Stdlib-README]]
 
 ## Stdlib Modules
-- [std::algorithm::fft](Stdlib-std-algorithm-fft)
-- [std::algorithm::numeric](Stdlib-std-algorithm-numeric)
-- [std::algorithm::order](Stdlib-std-algorithm-order)
-- [std::algorithm::ranges](Stdlib-std-algorithm-ranges)
-- [std::argparser](Stdlib-std-argparser)
-- [std::array](Stdlib-std-array)
-- [std::audio](Stdlib-std-audio)
-- [std::bench](Stdlib-std-bench)
-- [std::bits](Stdlib-std-bits)
-- [std::bitset](Stdlib-std-bitset)
-- [std::bytes](Stdlib-std-bytes)
-- [std::chat](Stdlib-std-chat)
-- [std::compiler](Stdlib-std-compiler)
-- [std::date](Stdlib-std-date)
-- [std::env](Stdlib-std-env)
-- [std::esc](Stdlib-std-esc)
-- [std::event_loop](Stdlib-std-event_loop)
-- [std::exceptions](Stdlib-std-exceptions)
-- [std::fs](Stdlib-std-fs)
-- [std::gps](Stdlib-std-gps)
-- [std::hash](Stdlib-std-hash)
-- [std::image](Stdlib-std-image)
-- [std::io](Stdlib-std-io)
-- [std::ipc](Stdlib-std-ipc)
-- [std::json](Stdlib-std-json)
-- [std::jsonrpc](Stdlib-std-jsonrpc)
-- [std::math](Stdlib-std-math)
-- [std::net](Stdlib-std-net)
-- [std::platform](Stdlib-std-platform)
-- [std::printf](Stdlib-std-printf)
-- [std::process](Stdlib-std-process)
-- [std::protocol](Stdlib-std-protocol)
-- [std::rand](Stdlib-std-rand)
-- [std::regex](Stdlib-std-regex)
-- [std::sed](Stdlib-std-sed)
-- [std::serde](Stdlib-std-serde)
-- [std::simd](Stdlib-std-simd)
-- [std::span](Stdlib-std-span)
-- [std::strbuf](Stdlib-std-strbuf)
-- [std::sync](Stdlib-std-sync)
-- [std::term](Stdlib-std-term)
-- [std::testing](Stdlib-std-testing)
-- [std::thread](Stdlib-std-thread)
-- [std::time](Stdlib-std-time)
-- [std::timer](Stdlib-std-timer)
-- [std::unordered](Stdlib-std-unordered)
-- [std::vec](Stdlib-std-vec)
+- [[std::algorithm::fft|Stdlib-Algorithm-Fft]]
+- [[std::algorithm::numeric|Stdlib-Algorithm-Numeric]]
+- [[std::algorithm::order|Stdlib-Algorithm-Order]]
+- [[std::algorithm::ranges|Stdlib-Algorithm-Ranges]]
+- [[std::argparser|Stdlib-Argparser]]
+- [[std::array|Stdlib-Array]]
+- [[std::audio|Stdlib-Audio]]
+- [[std::bench|Stdlib-Bench]]
+- [[std::bits|Stdlib-Bits]]
+- [[std::bitset|Stdlib-Bitset]]
+- [[std::bytes|Stdlib-Bytes]]
+- [[std::chat|Stdlib-Chat]]
+- [[std::compiler|Stdlib-Compiler]]
+- [[std::date|Stdlib-Date]]
+- [[std::env|Stdlib-Env]]
+- [[std::esc|Stdlib-Esc]]
+- [[std::event_loop|Stdlib-Event-Loop]]
+- [[std::exceptions|Stdlib-Exceptions]]
+- [[std::fs|Stdlib-Fs]]
+- [[std::gps|Stdlib-Gps]]
+- [[std::hash|Stdlib-Hash]]
+- [[std::image|Stdlib-Image]]
+- [[std::io|Stdlib-Io]]
+- [[std::ipc|Stdlib-Ipc]]
+- [[std::json|Stdlib-Json]]
+- [[std::jsonrpc|Stdlib-Jsonrpc]]
+- [[std::math|Stdlib-Math]]
+- [[std::net|Stdlib-Net]]
+- [[std::platform|Stdlib-Platform]]
+- [[std::printf|Stdlib-Printf]]
+- [[std::process|Stdlib-Process]]
+- [[std::protocol|Stdlib-Protocol]]
+- [[std::rand|Stdlib-Rand]]
+- [[std::regex|Stdlib-Regex]]
+- [[std::sed|Stdlib-Sed]]
+- [[std::serde|Stdlib-Serde]]
+- [[std::simd|Stdlib-Simd]]
+- [[std::span|Stdlib-Span]]
+- [[std::strbuf|Stdlib-Strbuf]]
+- [[std::sync|Stdlib-Sync]]
+- [[std::term|Stdlib-Term]]
+- [[std::testing|Stdlib-Testing]]
+- [[std::thread|Stdlib-Thread]]
+- [[std::time|Stdlib-Time]]
+- [[std::timer|Stdlib-Timer]]
+- [[std::unordered|Stdlib-Unordered]]
+- [[std::vec|Stdlib-Vec]]
 
 ## Tooling
-- [Bootstrap](Bootstrap)
-- [mlangpkg](Mlangpkg)
-- [Package Manager](Package-Manager)
-- [Tests](Tests)
+- [[Bootstrap|Bootstrap]]
+- [[mlangpkg|Mlangpkg]]
+- [[Package Manager|Package-Manager]]
+- [[Tests|Tests]]
 
 ## Examples
-- [Examples](Examples)
-- [UML UI Generator](UML-UI-Generator)
-- [UML UI Generator Example](UML-UI-Generator-Example)
+- [[Examples|Examples]]
+- [[UML UI Generator|UML-UI-Generator]]
+- [[UML UI Generator Example|UML-UI-Generator-Example]]
 
 ## Man Pages
-- [`mlang`](Man-mlang)
-- [`mlang-frontend`](Man-mlang-frontend)
-- [`mlang-frontend-mla`](Man-mlang-frontend-mla)
-- [`mlang-format`](Man-mlang-format)
-- [`mlang-pkg`](Man-mlang-pkg)
-- [`mlangd`](Man-mlangd)
-- [`mlangd-mla`](Man-mlangd-mla)
+- [[`mlang`|Man-mlang]]
+- [[`mlang-frontend`|Man-mlang-frontend]]
+- [[`mlang-frontend-mla`|Man-mlang-frontend-mla]]
+- [[`mlang-format`|Man-mlang-format]]
+- [[`mlang-pkg`|Man-mlang-pkg]]
+- [[`mlangd`|Man-mlangd]]
+- [[`mlangd-mla`|Man-mlangd-mla]]
