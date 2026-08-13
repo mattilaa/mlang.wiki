@@ -125,6 +125,8 @@ mlang <path> -L ~/.local/lib/mlang -lmlang_std
 - `examples/std_audio_sine_demo.mla` — list/select output device IDs from the
   command line and play through [`std::audio`](Stdlib-Audio), using CoreAudio on macOS or JACK2
   on Linux.
+- `examples/std_audio_pcm_queue_demo.mla` — generate an interleaved stereo PCM
+  block entirely in MLang and play it through the bounded [`std::audio`](Stdlib-Audio) queue.
 - `examples/std_audio_vst3_style_preview.mla` — VST3-style note preview through
   [`std::audio`](Stdlib-Audio), cross-linked with `examples/package_manager_vst3_coreaudio_synth`.
 - `examples/std_audio_simd_dsp_demo.mla` — SIMD-shaped DSP block using
@@ -136,7 +138,14 @@ mlang <path> -L ~/.local/lib/mlang -lmlang_std
 - `examples/package_manager_coreaudio_filter` — real-time CoreAudio playback
   of `examples/fft_example/illusion.wav` with click-free 12/24 dB low-pass,
   high-pass, and band-pass sweeps, configurable resonance peaks, and CoreAudio
-  output selection by name or UID.
+  output selection by integer device id. Fractional playback can compare nearest,
+  linear, Hermite, cubic, and bicubic-reduction interpolation modes.
+  Its `demo` task and DSP processor are written in MLang and use [`std::audio`](Stdlib-Audio).
+- `examples/package_manager_reverb_techno` — MLang-only 130 BPM techno
+  sequencer using included kick and clap WAV samples. It sends the clap through
+  selectable hall, room, plate, gated, reverse, or nonlinear [`dsp::reverb`](DSP-Reverb)
+  modes and streams a 30-second render through [`std::audio`](Stdlib-Audio), with clap dry/wet
+  control, output device selection, and sample-rate conversion.
 
 ## Focused regression examples
 
