@@ -21,6 +21,27 @@ mlang <path> -L ~/.local/lib/mlang -lmlang_std
 
 ## Example programs
 
+### Bare metal and QEMU
+
+- `examples/qemu_x86_bootloader` — two-stage x86 BIOS disk image whose MLang
+  boot sector loads a separate 32-bit MLang kernel with an interactive serial
+  terminal and a configurable hierarchical filesystem supporting persistent
+  text writes through `/bin/vi`, plus `touch`, `pwd`, `ls`, `cd`, `cat`, and
+  `sync`. Build and run it through `mlang.toml` with:
+
+  ```sh
+  cd examples/qemu_x86_bootloader
+  ../../build/mlang pkg run demo
+  ```
+
+- `examples/qemu_aarch64_bootloader` — minimal freestanding AArch64 image that
+  enters an MLang function and prints to QEMU's serial terminal. QEMU must be
+  installed. Run it with:
+
+  ```sh
+  ./examples/qemu_aarch64_bootloader/run.sh
+  ```
+
 ### Route planning and genetic algorithms
 
 - `examples/kallio_pub_crawl_esc` — animated terminal [`std::esc`](Stdlib-Esc) Kallio and
