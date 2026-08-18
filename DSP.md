@@ -9,11 +9,12 @@ Digital signal processing namespace root.
 Submodules:
 - [dsp::convolution](DSP-Convolution)
 - [dsp::filter](DSP-Filter)
+- [dsp::distortion](https://github.com/mattilaa/mlang/blob/main/docs/dsp/distortion.md)
 - [dsp::fft](DSP-FFT)
 - [dsp::reverb](DSP-Reverb)
 
 Import specific DSP modules such as [`dsp::convolution`](DSP-Convolution), [`dsp::filter`](DSP-Filter),
-[`dsp::fft`](DSP-FFT), and [`dsp::reverb`](DSP-Reverb) in application code. This library is installed and discovered
+[`dsp::distortion`](DSP), [`dsp::fft`](DSP-FFT), and [`dsp::reverb`](DSP-Reverb) in application code. This library is installed and discovered
 separately from the `std` namespace.
 
 The compiler searches the repository's `modules/` directory in source builds,
