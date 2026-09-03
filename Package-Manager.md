@@ -289,6 +289,282 @@ to `NAME`, which is useful when a transitive dependency is unexpected.
 For a complete runnable graph, see
 `examples/package_manager_path_dependencies`.
 
+### Build ergonomics: profiles and features
+
+Named profiles keep build policy in the manifest. `dev` and `release` have
+built-in defaults (`O0` plus debug checks, and `O3`, respectively), and either
+can be extended. Custom profiles may inherit another profile:
+
+```toml
+[profile.dev]
+opt_level = "O0"
+compiler_flags = ["--debug"]
+
+[profile.release]
+opt_level = "O3"
+
+[profile.size]
+inherits = "release"
+opt_level = "Oz"
+```
+
+Select one with `--profile NAME` (or `-P NAME`). `--release` is shorthand for
+`--profile release`. Unless `build_dir` is explicitly configured, profiled
+outputs go to `build/<profile>/`, so debug and release artifacts can coexist.
+Profile inheritance cycles are diagnosed before building. Profile sections
+accept the same build keys as `[tool.mlang]`.
+
+Features group opt-in behavior and can activate optional dependencies:
+
+```toml
+[dependencies]
+telemetry = { path = "packages/telemetry", version = "^1.0", optional = true }
+
+[features]
+default = []
+telemetry = ["dep:telemetry"]
+full = ["telemetry"]
+```
+
+Build with a comma-separated feature list, all features, or without the
+default feature set:
+
+```sh
+mlang pkg build --features telemetry
+mlang pkg build --features telemetry,json
+mlang pkg build --all-features
+mlang pkg build --no-default-features
+```
+
+Feature aliases are expanded recursively. A `dep:name` member enables an
+optional dependency without requiring a same-named public feature. Dependency
+tables also accept `features = ["..."]` and `default_features = false`; those
+settings control the features selected while recursively building that MLang
+dependency. Tasks can inspect resolved state with `{{option.profile}}` and
+`{{option.feature.NAME}}`, whose feature value is `0` or `1`.
+
+Lock generation records optional/default-feature metadata and resolves the
+complete feature graph. An ordinary build only fetches and builds optional
+dependencies enabled for that invocation.
+
+### Workspace package selection
+
+Workspace-aware commands accept repeatable package selectors:
+
+```sh
+mlang pkg build -p editor
+mlang pkg build --package editor --package converter
+mlang pkg build --workspace --exclude benchmarks
+mlang pkg clean -p editor --profile dev
+```
+
+`--package NAME` and `-p NAME` select packages by `[package].name`.
+`--workspace` explicitly selects every discovered member; it cannot be mixed
+with `--package`. `--exclude NAME` removes members from the selected set.
+Unknown names and an empty final selection are errors. With no selector, all
+members remain selected for compatibility. Partial locked operations validate
+the shared lockfile without deleting lock entries belonging to unselected
+workspace packages.
+
+### Incremental global cache
+
+Package builds use a content-addressed global cache in addition to the local
+`build/` tree. The default is `$MLANG_PKG_CACHE` when set, otherwise
+`$XDG_CACHE_HOME/mlang/pkg`, or finally `$HOME/.cache/mlang/pkg`.
+
+```sh
+mlang pkg build --cache-dir /mnt/build-cache/mlang
+mlang pkg build --no-global-cache
+```
+
+`[tool.mlang]` may set `global_cache_dir` and `use_global_cache = false`.
+Relative manifest paths are resolved from that package's directory. Cached
+artifacts are keyed by MLang version, package sources, target kind, profile,
+enabled features, compiler/link settings, pkg-config flags, and hashes of
+linked package libraries. A cache hit restores the output and prints
+`Global cache hit for target ...`. `pkg clean` removes local outputs but does
+not discard this shared cache.
+
+The same cache stores downloaded archives by locked SHA-256 and bare Git
+mirrors by source URL. This allows separate build directories and workspaces
+to avoid repeated downloads. The artifact key retains the absolute package
+path because generated runtime search paths can be location-dependent.
+
+### Vendoring dependencies
+
+Create a project-local copy of the complete locked dependency graph with:
+
+```sh
+mlang pkg vendor
+mlang pkg vendor third_party/vendor -p editor
+```
+
+The default destination is `vendor/`. Each package is copied into
+`<vendor-dir>/<package-name>` without its `.git`, `build`, `.mlang`, or nested
+`vendor` directories. A small `.mlang-vendor-source` file records the locked
+source, revision/checksum, and resolved package version.
+
+Build exclusively from that tree using `--vendor-dir`:
+
+```sh
+mlang pkg build --vendor-dir vendor --locked --offline
+```
+
+`[tool.mlang].vendor_dir` provides the same setting and resolves relative to
+the package directory. In locked/offline mode, missing vendor packages or
+metadata that disagrees with `mlang.lock` are errors. `pkg verify
+--vendor-dir vendor` verifies the vendor metadata without contacting the
+network. Re-run `pkg vendor` after changing dependency sources or the lockfile;
+the destination for each dependency is replaced at package scope.
+
+The complete runnable example is
+`examples/package_manager_build_ergonomics`.
+
+### Ecosystem: registry, packaging, install, audit, SBOM, and signing
+
+Configure a registry for a package or workspace with:
+
+```toml
+[registry]
+location = "https://packages.example.com/mlang"
+public_key = "keys/registry-public.pem"
+token_env = "MLANG_REGISTRY_TOKEN"
+```
+
+`location` may also be a local directory or `file://` URL. Relative local
+locations and public keys resolve from the package directory. The public key
+is a client-side trust root and is never learned implicitly from a package.
+`token_env` names an environment variable; its token is not printed in logs.
+
+#### Registry protocol v1
+
+The read protocol is static-file friendly:
+
+```text
+config.toml
+index/<package>.toml
+packages/<package>/<version>/<package>-<version>.tar.gz
+packages/<package>/<version>/<package>-<version>.tar.gz.sig
+advisories.toml
+```
+
+`config.toml` contains `protocol = 1`. A package index contains immutable
+release records:
+
+```toml
+protocol = 1
+name = "hello"
+
+[[version]]
+version = "1.2.0"
+archive = "packages/hello/1.2.0/hello-1.2.0.tar.gz"
+checksum = "sha256:..."
+signature = "packages/hello/1.2.0/hello-1.2.0.tar.gz.sig"
+yanked = false
+```
+
+Clients read these paths over HTTP GET or the filesystem and select the
+highest non-yanked semantic version satisfying the requested range. HTTP
+publication uses an authenticated multipart `PUT
+/v1/packages/<package>/<version>` containing `archive`, `checksum`, optional
+`signature`, and `signature_algorithm=rsa-sha256`. Local publication updates
+the static index atomically. Authorization, namespace ownership, immutability,
+rate limiting, and concurrent index serialization belong to the server.
+The normative field and security requirements are in
+[Registry Protocol v1](Registry-Protocol).
+
+#### Package and publish
+
+```sh
+mlang pkg package
+mlang pkg package --output dist/hello-1.2.0.tar.gz
+mlang pkg package --sign-key private.pem
+mlang pkg publish --registry ./registry --sign-key private.pem
+MLANG_REGISTRY_TOKEN=... mlang pkg publish \
+  --registry https://packages.example.com/mlang \
+  --token-env MLANG_REGISTRY_TOKEN --sign-key private.pem
+```
+
+The default package output is `build/package/<name>-<version>.tar.gz`, with a
+`.sha256` sidecar. Files are sorted, timestamps and ownership are normalized,
+and gzip timestamps are disabled so identical source trees produce identical
+archive bytes. Source-control metadata, build/vendor/cache directories, and
+compiler intermediates are excluded. Symbolic links are rejected. Packages
+with dependencies must contain `mlang.lock`; local path dependencies are
+rejected because they are not immutable publication sources. Existing local
+versions are rejected unless `--allow-existing` is used for a disposable
+development registry.
+
+#### Install and signature policy
+
+```sh
+mlang pkg install 'hello@^1.0' --registry ./registry
+mlang pkg install hello --registry ./registry --root /opt/mlang
+mlang pkg install hello --registry ./registry \
+  --key registry-public.pem --require-signature
+```
+
+The default root is `$HOME/.local`. Executables go to `bin/`, libraries to
+`lib/`, and a JSON receipt goes to `share/mlang/packages/`. Existing files
+require `--force`. Index and archives use the global cache. Checksums are
+mandatory, unsafe absolute or parent-relative archive paths are rejected, and
+declared signatures must verify using `[registry].public_key` or `--key`.
+`--require-signature` also rejects unsigned releases. After one successful
+install, `--offline` uses cached registry material.
+
+Detached signing is also available directly:
+
+```sh
+mlang pkg sign hello-1.2.0.tar.gz --key private.pem
+mlang pkg verify-signature hello-1.2.0.tar.gz --key public.pem
+```
+
+The portable baseline is RSA with SHA-256 through `openssl dgst`; signatures
+default to `<archive>.sig`, overridable with `--signature FILE`.
+
+#### Audit advisories
+
+`pkg audit` checks root and locked transitive MLang package versions against a
+registry `advisories.toml` or explicit `--database`:
+
+```toml
+protocol = 1
+
+[[advisory]]
+id = "MLANG-2026-0001"
+package = "example"
+affected = ">=1.0.0, <1.2.3"
+severity = "high"
+title = "Example vulnerability"
+url = "https://example.com/advisories/MLANG-2026-0001"
+```
+
+```sh
+mlang pkg audit --registry ./registry
+mlang pkg audit --database security/advisories.toml --deny medium
+mlang pkg audit --offline --deny any
+```
+
+The default failure threshold is `high`; accepted policies are `low`,
+`medium`, `high`, `critical`, and `any`. Allowed lower-severity findings are
+still printed.
+
+#### Software bill of materials
+
+```sh
+mlang pkg sbom --output build/project.cdx.json
+mlang pkg sbom -p editor --format cyclonedx-json
+```
+
+This emits CycloneDX 1.5 JSON from selected workspace roots and versions in
+`mlang.lock`; `--output -` writes to stdout. Components use
+`pkg:mlang/<name>@<version>` package URLs and a deterministic document ID. The
+current SBOM covers MLang packages; native system/pkg-config libraries are not
+yet assigned component versions.
+
+The complete signed local-registry example is
+`examples/package_manager_ecosystem`.
+
 ### `pkg build`
 
 Build the package entry defined by the selected manifest:
@@ -316,6 +592,17 @@ Current CLI options:
 - `--ninja`
 - `--build-dir DIR`
 - `--deps-dir DIR`
+- `--profile NAME` / `-P NAME`
+- `--release`
+- `--features A,B`
+- `--all-features`
+- `--no-default-features`
+- `--package NAME` / `-p NAME`
+- `--workspace`
+- `--exclude NAME`
+- `--cache-dir DIR`
+- `--no-global-cache`
+- `--vendor-dir DIR`
 
 The output binary or IR file is written under the configured build directory.
 By default this is `build/`.
@@ -528,6 +815,8 @@ Currently supported dependency keys:
 
 - `git`
 - `url`
+- `path`
+- `version`
 - `archive`
 - `rev`
 - `tag`
@@ -536,12 +825,16 @@ Currently supported dependency keys:
 - `subdir`
 - `strip_components`
 - `spinner`
+- `optional`
+- `features`
+- `default_features`
 
 Current supported build systems:
 
 - `cmake`
 - `meson`
 - `make`
+- `mlang`
 
 If `build` is omitted, `cmake` is used.
 
@@ -600,6 +893,9 @@ Supported keys:
 - `target_arch`
 - `build_dir`
 - `deps_dir`
+- `global_cache_dir`
+- `use_global_cache`
+- `vendor_dir`
 - `log_dir`
 - `stdout_log`
 - `stderr_log`
