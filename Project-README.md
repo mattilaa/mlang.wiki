@@ -196,6 +196,19 @@ let matrix: multiarray<i32, 3, 3> = {
 println!("{}", matrix[2][2]); // 9
 ```
 
+`multiarray` elements are immutable, including when the binding uses [`var`](Language-Syntax).
+Use [`var`](Language-Syntax) together with `mutmultiarray` when elements must change at runtime:
+
+```rust
+var board: mutmultiarray<i32, 2, 3> = {{1, 2, 3}, {4, 5, 6}};
+board[0][1] = 42;
+board[1][2] += 10;
+```
+
+Mutable indexed writes use the same compile-time and runtime bounds checks as
+reads. A [`let`](Language-Syntax) binding remains immutable even when its type is
+`mutmultiarray`.
+
 Run the complete example with:
 
 ```sh
