@@ -280,15 +280,33 @@ let transposed: multiarray<i32, 3, 2> = a.transpose();
 println!("{}", product[0][0]); // 58
 ```
 
-Run the complete example with:
+Build the compiler/runtime and then compile the complete examples with:
 
 ```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j4 --target mlang mlang_std
+
 ./build/mlang examples/multiarray.mla -L build -lmlang_std -o /tmp/multiarray
 /tmp/multiarray
 
 ./build/mlang examples/matrix_operations.mla -L build -lmlang_std -o /tmp/matrix_operations
 /tmp/matrix_operations
+/tmp/matrix_operations --batch
+/tmp/matrix_operations --size=6x7
+/tmp/matrix_operations --usesquarefloats --size=4x4
 ```
+
+When attached to a terminal, the default matrix demo opens an interactive
+screen. Press `M` multiply, `F` flip, `I` inverse, `T` transpose, or one of the
+other shortcuts in the black-on-white command bar. Matrix borders are rendered
+in gray. The title and command bar stay fixed while only the matrix viewport is
+redrawn, which avoids full-screen flicker. `--size=ROWSxCOLS` opens the same UI
+with a logical matrix up to `10x10`; use `--batch` (with or without `--size`)
+to print every operation sequentially instead. Add `--usesquarefloats` with a
+square size, for example `--usesquarefloats --size=4x4`, to use [`f64`](Quick-Guide#types) values
+and enable `I` inverse, `D` determinant, `E` eigenvectors, and `V` eigenvalues.
+Without `--size`, the float mode defaults to `2x2`; rectangular float sizes are
+rejected.
 
 ## Tools Shipped In This Repository
 

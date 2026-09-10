@@ -78,4 +78,27 @@ values.offset_assign(1);
 values.scale_assign(2); // {{4, 6}, {8, 10}}
 ```
 
-See `examples/matrix_operations.mla` for a runnable example.
+See `examples/matrix_operations.mla` for a runnable visual walkthrough that
+prints the original multiarrays and every matrix result as labeled 2D boxes.
+When run in a terminal, it opens an interactive operation selector: press the
+shortcut shown in its black-on-white command bar to redraw the result, or `Q`
+to quit. The matrix borders use a gray ANSI color, and only the matrix viewport
+is repainted so the fixed title and command bar do not flicker. Pass `--batch`
+to print all operations sequentially instead.
+After compiling it, pass `--size=ROWSxCOLS`, such as `--size=6x7`, to run the
+interactive rectangular operations on a larger logical matrix. Combine the
+options as `--batch --size=6x7` for non-interactive output. Each dimension may
+be from 1 through 10; the example uses fully initialized fixed `10x10` storage
+because [`multiarray`](Stdlib-Multiarray) dimensions are compile-time types.
+
+The regular sized mode uses [`i32`](Quick-Guide#types), so its command bar directs you to launch a
+square floating-point mode for operations that require it:
+
+```sh
+./build/matrix_operations --usesquarefloats --size=4x4
+./build/matrix_operations --batch --usesquarefloats --size=4x4
+```
+
+This enables `I` inverse, `D` determinant, `E` eigenvectors, and `V`
+eigenvalues. The flag defaults to a `2x2` matrix when `--size` is omitted and
+rejects rectangular sizes because these operations require a square matrix.
