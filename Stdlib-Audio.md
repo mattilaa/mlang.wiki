@@ -142,12 +142,14 @@ rejected and the previous valid route is restored. Configure effects and routes
 while stopped. Matching settings such as `bus.set_input_track(input)` and
 `input.set_output_track(bus)` describe one connection and are not mixed twice.
 
-Every ordinary audio track has an independent send for each configured return
-track. Changing the level for Return A does not affect Return B or the track's
-main Audio To route. A pre-fader send is taken after inserts but before volume,
-pan, and mute; a post-fader send includes those controls. Return tracks do not
-send to other returns, which keeps the graph equivalent to Ableton-style effect
-returns and prevents return feedback loops.
+Every ordinary audio track automatically gets an independent, initially
+disabled send slot for each configured return track, regardless of whether the
+audio or return track was created first. Changing the level for Return A does
+not affect Return B or the track's main Audio To route. A pre-fader send is
+taken after inserts but before volume, pan, and mute; a post-fader send includes
+those controls. Return tracks do not send to other returns, and ordinary Audio
+To routes cannot target a return, which keeps the graph equivalent to
+Ableton-style effect returns and prevents return feedback loops.
 
 `set_volume(volume, ramp_ms)` and `set_pan(pan, ramp_ms)` publish lock-free
 automation commands to the audio callback and may be called while playback is
@@ -181,8 +183,10 @@ bus.set_pan(0.50, 250.0);
 ```
 
 Use `AudioMixer::new()` and `process_block()` for offline rendering. A mixer
-supports 32 total audio/return tracks. Gain staging is explicit: track, send,
-return, and master gains are not automatically normalized or limited.
+supports 32 total audio/return tracks and up to 8 returns, matching the 8
+independent send slots on every ordinary track. Gain staging is explicit:
+track, send, return, and master gains are not automatically normalized or
+limited.
 
 ### PCM queue
 
