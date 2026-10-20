@@ -110,6 +110,7 @@ Currently provided:
   - [`std::algorithm::regex`](Stdlib-Module-API): regex helpers mirroring [`std::regex`](Stdlib-Regex)
   - [`std::algorithm::genetic`](Stdlib-Algorithm-Genetic): GA helpers for genome/population evolution,
     including flat-population genome extraction/replacement.
+- [`std::ranges::views`](Stdlib-Ranges-Views): lazy, indexable list prefix/suffix views
 - `std/esc.mla`: ANSI terminal escape helpers with named color/cursor values
   cursor control (`fg/bg/reset`, `bold_on/off`, `underline_on/off`,
   `cursor_code`, `cursor_move`), auto-disabled when [`std::term::supports_ansi()`](Stdlib-Term)
