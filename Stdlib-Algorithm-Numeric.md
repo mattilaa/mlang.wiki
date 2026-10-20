@@ -7,12 +7,20 @@ Module file: `stdlib/std/algorithm/numeric.mla`
 Numeric sequence helpers for integer lists, including generic list folds.
 
 ### API
+- `gcd(a, b)` and `lcm(a, b)` provide generic integer greatest-common-divisor
+  and least-common-multiple operations ([`std::gcd`](Stdlib-Module-API) / [`std::lcm`](Stdlib-Module-API)). GCD returns
+  a nonnegative result; input magnitudes must be representable by their type,
+  and the LCM result must fit its type. LCM returns zero if either input is
+  zero.
 - `midpoint_i64(first, second)` and `midpoint_u64(first, second)` compute an
   overflow-safe integral midpoint, rounding a tie toward `first` (C++20
   [`std::midpoint`](Stdlib-Module-API)). `midpoint_f32` and `midpoint_f64` provide overflow-safe
   floating-point midpoint overloads for the corresponding Mlang types.
   `midpoint_i8/i16/i32` and `midpoint_u8/u16/u32` cover the remaining integer
   widths with the same tie behavior.
+- `lerp_f32(first, second, amount)` and `lerp_f64(...)` interpolate with
+  C++20 [`std::lerp`](Stdlib-Module-API) endpoint and finite-range behavior. Amounts 0 and 1 return
+  the exact corresponding endpoint; extrapolation outside `[0, 1]` is allowed.
 - `accumulate_i64(data: &list<i64>, init: i64) -> i64`
 - `accumulate_by(data, init, operation)` folds with a caller-supplied
   `operation(accumulator, element)`; the accumulator type may differ from the
@@ -27,8 +35,9 @@ Numeric sequence helpers for integer lists, including generic list folds.
 - `fold_right(data, init, operation)` applies `operation(element, accumulator)`
   from the last element to the first; it returns `init` for empty input.
 - `fold_left_first(data, operation)` and `fold_right_last(data, operation)` fold
-  without an initial value and return [`option<T>`](Quick-Guide#types) (`None` for empty input,
-  otherwise `Some(result)`), matching the C++23 ranges folds.
+  without an initial value and return `option<Output>` (`None` for empty input,
+  otherwise `Some(result)`). The input element type can widen to a distinct
+  operation accumulator type, matching the C++23 ranges folds.
 - `transform_reduce(data, init, reduce, project)` projects each element and
   reduces it in one pass. Its two-range overload transforms corresponding pairs
   and stops at the shorter input.

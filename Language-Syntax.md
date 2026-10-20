@@ -385,7 +385,63 @@ var next2: ptr<i32> {};  // null
 
 Dereferencing a raw pointer requires `unsafe`, but `unsafe` does not disable
 null checks. A pointer known to be null is rejected at compile time; unknown raw
-pointers are checked at runtime before load or store.
+pointers are checked at runtime before load or store. Dereference assignment
+accepts a pointer expression, including a pointer stored in a struct field;
+the pointer can be used in place without copying it out of a borrow-owning
+aggregate.
+
+### Local Borrow Checking
+
+Taking `&value` creates a shared borrow, while `&mut value` creates an
+exclusive borrow. The compiler tracks their source places, rejects conflicting
+reads, writes, moves, or overlapping borrows, and releases local borrows after
+their last use. It can distinguish disjoint struct fields when their paths are
+known.
+Writes through a pointer known to represent a shared borrow are rejected even
+inside `unsafe`; an untracked raw pointer remains governed by unsafe rules.
+When a visible function body writes through a `ptr<T>` parameter, passing it a
+known shared borrow is rejected; this effect is followed through named helper
+and method calls. Opaque functions without a body are conservatively assumed
+to mutate pointer parameters; opaque callable parameters with `ptr<T>` inputs
+are treated the same way. Callers must pass an exclusive borrow. Untracked raw
+pointers remain governed by unsafe rules.
+Passing a borrow of local storage to an opaque pointer parameter also requires
+`unsafe`, because the callee may retain it; the unsafe caller is responsible
+for that lifetime.
+
+An exclusive pointer can be reborrowed with `&mut *pointer`. While the child
+reborrow is live, accesses through the parent pointer are rejected. When the
+child's last use ends, the parent pointer becomes usable again and its original
+exclusive borrow remains active.
+
+A visible function may return a pointer parameter directly, including through
+a local pointer alias or a chain of other visible forwarding functions. At the
+call site, the returned pointer keeps the corresponding argument borrow alive
+until the result's last use. Returning a pointer loaded indirectly through
+another pointer is not treated as forwarding: the compiler cannot prove that
+the loaded pointer has the same lifetime as the pointer parameter. Opaque
+functions retain the existing unsafe boundary for local pointer arguments.
+
+Methods that return a pointer field from `self` or forward a pointer parameter
+preserve that field or argument's borrow at the call site. For methods whose
+pointer result cannot be summarized from those sources, the compiler
+conservatively tracks the receiver and pointer arguments.
+
+An aggregate that stores a borrow keeps the borrowed place reserved while that
+aggregate remains live. A struct literal may retain multiple exclusive
+borrows when their source places are disjoint; overlapping borrows are
+rejected. Copying an aggregate containing an exclusive borrow with [`std::copy`](Stdlib-Module-API)
+or extracting its exclusive pointer is rejected, and the aggregate cannot
+outlive the borrowed local. Appending multiple exclusive borrows to a list is
+also supported when their source places are known to be disjoint; dynamic or
+unknown places are treated conservatively as overlapping. Passing an aggregate
+with a local shared borrow by value is allowed only when the compiler proves
+the visible, non-generic struct-parameter function reads scalar fields directly
+or scalar values through its borrowed pointer fields (including local pointer
+aliases) without returning, storing, passing, or mutating those pointers.
+Opaque functions, unproven overloads, and aggregates containing exclusive
+local borrows remain rejected.
+Shared borrows in aggregates continue to track their individual source places.
 
 Struct values follow the same rule: every field starts at its zero value.
 The explicit `{}` form requests zero-initialized storage in the same style as
@@ -1035,6 +1091,201 @@ an explicit return type.
 
 ## Lambda + Fold Expressions
 
+Callable closure values can be written with Rust-like function types. The
+parameter and result types are explicit, and the value can be accepted as a
+function parameter or declared as a local:
+
+```rust
+fn invoke(callback: fn(i32) -> void, value: i32) -> void {
+    callback(value);
+}
+
+fn main() -> i32 {
+    let report = |value: i32| { print(value); };
+    invoke(report, 42);
+    return 0;
+}
+```
+
+When a local has an explicit callable type, omitted closure parameter types
+are inferred from that signature, both on initialization and on assignment:
+
+```rust
+let add_one: fn(i32) -> i32 = |value| { return value + 1; };
+```
+
+The same contextual parameter and result typing applies when an inline closure
+is passed directly to a function with a concrete callback signature.
+
+The callable result type also provides context for the closure’s returned
+expression (including numeric conversions). Replacing a mutable callable with
+an inline closure checks its signature and capture lifetimes; it cannot borrow
+a local that will go out of scope before the callable.
+
+Use a type alias when a callback signature is shared by several functions:
+
+```rust
+alias IntMapper = fn(i32) -> i32;
+
+fn apply(mapper: IntMapper, value: i32) -> i32 {
+    return mapper(value);
+}
+```
+
+An ordinary named function with a matching signature can also be passed
+directly as a callback. The compiler adapts it to the closure calling
+convention; overloaded names must have one unambiguous match:
+
+```rust
+fn square(value: i32) -> i32 { return value * value; }
+fn apply(mapper: IntMapper, value: i32) -> i32 {
+    return mapper(value);
+}
+
+fn main() -> i32 {
+    return apply(square, 8);
+}
+```
+
+Generic functions can also accept and invoke a named function item as a
+callable parameter. The other arguments infer its concrete signature, which
+lets an overloaded function item be selected after generic type substitution:
+
+```rust
+generic<T> fn apply(mapper: fn(T) -> T, value: T) -> T {
+    return mapper(value);
+}
+
+fn main() -> i32 {
+    return apply(square, 8); // selects square(i64) for the inferred T
+}
+```
+
+This also supports captureless inline lambdas and bound lambdas with explicitly
+typed parameters:
+
+```rust
+fn main() -> i32 {
+    var offset: i64 = 3;
+    let inline_result = apply(|value| { return value + offset; }, 8);
+    let square = |value: i64| { return value * value; };
+    return inline_result + apply(square, 8);
+}
+```
+
+For generic callbacks, other arguments can supply the type of an unannotated
+lambda parameter; the callback result can then infer a separate generic result
+type. If the input type cannot be determined from the call, annotate it
+explicitly. An inline lambda may borrow local captures for the call, but the
+callback parameter must be proven not to escape: the callee may invoke it
+directly, but may not store or return it. The captured variable also cannot be
+passed by reference elsewhere in the same call.
+
+Generic callbacks can infer their result type from the closure body, including
+returns nested in conditional branches:
+
+```rust
+generic<T> fn provide(make: fn() -> T) -> T { return make(); }
+let result = provide(|| {
+    if (condition) { return 7; }
+    return 9;
+});
+```
+
+When another argument determines a generic callback's input type, an
+unannotated closure can also infer a result from chained struct fields such as
+`item.point.x`, including fields whose types come from generic structs. Indexing
+a list or map, methods with known signatures (including user-defined methods
+on structs), tuple projections such as `value.0`, and basic unary operators
+are also supported in inferred results.
+List and array-fill literals infer their element type from the closure
+parameters. Ternary expressions are supported when both branches have the same
+type, and [`match`](Language-Syntax) expressions when every arm has the same result type.
+The inferred result may also be returned through a local binding inside the
+closure body, including one declared in a nested block (for example,
+`let result = value * value; return result;`).
+
+An unambiguous named function also infers its callable type in a local. If the
+name is overloaded, add an explicit function type to select its signature:
+
+```rust
+let square_fn = square;
+var selected: IntMapper = square;
+selected = square_fn;
+```
+
+Non-borrowing closures can also be returned and then invoked through a typed
+local:
+
+```rust
+fn make_reader() -> fn() -> i32 {
+    let read = || { return 17; };
+    return read;
+}
+
+fn main() -> i32 {
+    let read = make_reader();
+    return read();
+}
+```
+
+A runtime closure may also take a function-typed parameter and invoke it:
+
+```rust
+fn invoke(callback: fn() -> i32) -> i32 {
+    let wrapper: fn(fn() -> i32) -> i32 = |callable| {
+        return callable();
+    };
+    return wrapper(callback);
+}
+```
+
+When a function returns a callable type, a local initialized from that call
+inherits the callable signature, so repeating the annotation is optional for
+both [`let`](Language-Syntax) and [`var`](Language-Syntax).
+
+A function can also return a named function as a callable value. When that
+name is overloaded, the declared return signature selects the matching
+overload:
+
+```rust
+fn square(value: i32) -> i32 { return value * value; }
+fn square(value: i64) -> i64 { return value * value; }
+
+fn get_square() -> fn(i32) -> i32 {
+    return square;
+}
+
+fn main() -> i32 {
+    return get_square()(8);
+}
+```
+
+A mutable callable local can be reassigned from another compatible callable
+value and then invoked through the same signature:
+
+```rust
+var transform = make_incrementer();
+transform = make_doubler();
+let result = transform(9);
+```
+
+Use `fn() -> Result` for zero-argument callables and `fn(Args...) -> Result`
+for other signatures. Function-typed parameters use the closure code/environment
+representation. Because Mlang does not yet have a no-escape parameter
+annotation, passing a closure that borrows local variables across a function
+boundary is conservatively rejected. Returning a locally borrowed closure is
+also rejected; non-borrowing closures can be returned when the compiler can
+prove their capture environment safe. A borrowed closure may be passed to a
+function-typed parameter when the compiler can prove the callee only invokes
+or ignores that parameter; storing it, returning it, forwarding it, or passing
+it to an opaque/external function is rejected. This no-escape analysis is
+intentionally conservative. The current proof recognizes direct invocations
+including calls nested inside unary, binary, ternary, cast, or `try` expressions,
+in straight-line code, nested blocks, [`if`](Language-Syntax)/[`else`](Language-Syntax) branches, [`while`](Language-Syntax)/[`for`](Language-Syntax) loops,
+`try`/`catch` blocks, and print/assert expressions; other statement forms
+remain rejected until they can be analyzed safely.
+
 Inline typed lambda (captures outer variables, callable via bound name):
 
 ```rust
@@ -1137,6 +1388,19 @@ example `list<array<i32, 4>>`, `array<list<i32>, N>`, or
 Indexing is checked too. Constant indexes that are known to be out of bounds are
 compile-time errors, while dynamic indexes keep a runtime bounds guard before
 loading.
+
+Mutable lists and fixed arrays also support indexed writes. The binding must
+be declared with [`var`](Language-Syntax), or the function parameter must be `&mut`; a [`let`](Language-Syntax)
+binding and an immutable `&list<T>` parameter remain read-only:
+
+```rust
+var values: list<i32> = [1, 2, 3];
+values[1] = 20;
+
+fn overwrite_first(values: &mut list<i32>) {
+    values[0] = values[1];
+}
+```
 
 Use `multiarray<T, D1, ..., DN>` for one or more fixed dimensions. It expands
 to nested fixed-capacity arrays, so every initializer level is checked against
