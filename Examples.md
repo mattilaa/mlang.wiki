@@ -44,6 +44,22 @@ The feature-oriented index in [New Features Guide](New-Features) covers
 language and standard-library examples that are not all repeated below. The
 following additional programs are useful runnable showcases:
 
+- [Loop iteration](https://github.com/mattilaa/mlang/blob/main/examples/for_loop_example.mla) — inclusive and exclusive
+  ranges, list access by index, manual [`while`](Language-Syntax) loops, and index/value iteration.
+  See [index-based loop syntax](Language-Syntax#index-based-loops).
+- [where constraints](https://github.com/mattilaa/mlang/blob/main/examples/where_constraints_demo.mla) and
+  [req expressions](https://github.com/mattilaa/mlang/blob/main/examples/req_expression_demo.mla) — separate boolean
+  declaration constraints from structural checks, then combine them with
+  `where req(...) { ... }`.
+- [Overload refinement](https://github.com/mattilaa/mlang/blob/main/examples/where_req_refinement_demo.mla) — reuse
+  named structural concepts to choose between a fallback, a value record,
+  and a weighted record.
+- [Numeric constraints](https://github.com/mattilaa/mlang/blob/main/examples/where_req_numeric_demo.mla) — combine
+  `same_as`, inline `req`, `noexcept`, nested `where`, and an integral struct
+  bound.
+- [Capability queries](https://github.com/mattilaa/mlang/blob/main/examples/req_capability_demo.mla) — choose
+  `cexpr if` branches with structural concepts and verify that structural
+  checks never execute a side-effecting call. See the [concepts guide](Concepts).
 - `examples/branch_prediction_demo.mla` — `likely` and `unlikely` hints on
   runtime branches and boolean declaration initializers.
 - `examples/argparser_demo.mla`, `examples/std_compiler_demo.mla` — argument
@@ -195,6 +211,10 @@ for sequential output.
   (up to `10x10`) for a larger rectangular TUI, or combine it with `--batch`
   for sequential output. Pass `--usesquarefloats --size=4x4` to enable the
   inverse, determinant, and eigen operations on a sized square [`f64`](Quick-Guide#types) matrix.
+- `examples/borrowing_v040_demo.mla` — commented, runnable 0.4.0 borrowing
+  walkthrough: shared/exclusive access, last uses, disjoint fields and elements,
+  reborrows, forwarded pointers, aggregates, and closure captures. Commented-out
+  rejection examples show the corresponding safety checks.
 - `examples/borrowing_demo.mla` — borrowing syntax and compiler-enforced
   ownership behavior.
 - `examples/borrow_patterns.mla` — practical borrow patterns for containers
