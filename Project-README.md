@@ -11,7 +11,7 @@ For more documentation, visit the [MLang GitHub Wiki](https://github.com/mattila
 See [Concepts and Structural Requirements](Concepts) for named concepts,
 `where` constraints, and C++20-style structural `req` expressions.
 
-The 0.4.6 development version adds [`ceval` immediate functions](#immediate-functions-with-ceval)
+Version 0.4.6 adds [`ceval` immediate functions](#immediate-functions-with-ceval)
 and [`cinit` static initialization](#static-initialization-with-cinit), alongside
 the existing [`cexpr`](Language-Syntax) compile-time evaluator.
 
@@ -1769,7 +1769,8 @@ git push origin v0.4.3
 ```
 
 The archives contain `mlang`, `libmlang_std.a`, standard-library sources,
-standalone modules, the README, license, dependency report, and `INSTALL.txt`.
+standalone modules, the README, license, third-party notices, dependency report,
+and `INSTALL.txt`.
 Their `bin/mlang` wrapper locates all bundled resources, so an archive can be
 unpacked and run in place:
 
@@ -3881,3 +3882,9 @@ mlang bench tests/inline_asm_bench_tests.mla --bench-iters 200000 --bench-warmup
 mlang --tests tests/inline_asm_target_arch_tests.mla -L build -lmlang_std
 mlang --tests tests/multiline_string_tests.mla -L build -lmlang_std -o /tmp/multiline_string_tests_bin && /tmp/multiline_string_tests_bin
 ```
+
+## License
+
+MLang is available under the [MIT License](https://github.com/mattilaa/mlang/blob/main/LICENSE). Release packages also contain
+third-party work such as LLVM and RapidJSON. See
+[THIRD_PARTY_NOTICES.md](https://github.com/mattilaa/mlang/blob/main/THIRD_PARTY_NOTICES.md).

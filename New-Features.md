@@ -10,7 +10,7 @@ focused `.mla` example was added under `examples/`.
 
 ## Table of Contents
 
-- [MLang 0.4.6 development](#mlang-046-development)
+- [MLang 0.4.6](#mlang-046)
 - [MLang 0.4.5](#mlang-045)
 - [Core language](#core-language)
 - [Control flow and expressions](#control-flow-and-expressions)
@@ -21,7 +21,7 @@ focused `.mla` example was added under `examples/`.
 - [Package and tooling examples](#package-and-tooling-examples)
 - [See also](#see-also)
 
-## MLang 0.4.6 Development
+## MLang 0.4.6
 
 - **Immediate functions with [`ceval`](Language-Syntax):** every call evaluates during compilation,
   including calls in runtime code. Prefix and postfix declarations, generics,
@@ -39,7 +39,7 @@ focused `.mla` example was added under `examples/`.
 The existing [`cexpr`](Language-Syntax) forms remain available for compile-time values, explicit
 evaluation, functions that can also run at runtime, and compile-time branches.
 See [the comparison of guarantees](Language-Built-ins#compile-time-evaluation-and-static-initialization)
-and [unreleased changes](Release-Notes#unreleased).
+and the [release notes](Release-Notes#mlang-046).
 
 ## MLang 0.4.5
 
